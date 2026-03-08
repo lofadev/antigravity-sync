@@ -1,0 +1,62 @@
+{
+  "name": "antigravity-sync",
+  "displayName": "Antigravity Sync",
+  "description": "Sync user settings, keybindings, and extensions to a private GitHub Gist.",
+  "version": "0.1.0",
+  "publisher": "antigravity",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/extension.js",
+  "extensionDependencies": ["vscode.github-authentication"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "antigravity-sync.login",
+        "title": "Antigravity Sync: Login with GitHub"
+      },
+      {
+        "command": "antigravity-sync.logout",
+        "title": "Antigravity Sync: Logout"
+      },
+      {
+        "command": "antigravity-sync.upload",
+        "title": "Antigravity Sync: Upload"
+      },
+      {
+        "command": "antigravity-sync.download",
+        "title": "Antigravity Sync: Download"
+      }
+    ],
+    "configuration": {
+      "title": "Antigravity Sync",
+      "properties": {
+        "antigravitySync.autoUpload": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically upload settings after changes (debounced 5s)."
+        },
+        "antigravitySync.gistId": {
+          "type": "string",
+          "default": "",
+          "description": "GitHub Gist ID used for sync. Leave empty to create a new Gist on first upload."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc --noEmit",
+    "build": "webpack --mode production",
+    "watch": "webpack --mode development --watch"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "ts-loader": "^9.5.0",
+    "typescript": "^5.3.0",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.0"
+  }
+}
