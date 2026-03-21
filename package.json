@@ -2,34 +2,73 @@
   "name": "antigravity-sync",
   "displayName": "Antigravity Sync",
   "description": "Sync user settings, keybindings, and extensions to a private GitHub Gist.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "antigravity",
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Other"],
-  "activationEvents": ["onStartupFinished"],
+  "license": "MIT",
+  "repository": {},
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./dist/extension.js",
-  "extensionDependencies": ["vscode.github-authentication"],
+  "extensionDependencies": [
+    "vscode.github-authentication"
+  ],
   "contributes": {
     "commands": [
       {
         "command": "antigravity-sync.login",
-        "title": "Antigravity Sync: Login with GitHub"
+        "title": "Login with GitHub",
+        "category": "Antigravity Sync"
       },
       {
         "command": "antigravity-sync.logout",
-        "title": "Antigravity Sync: Logout"
+        "title": "Logout",
+        "category": "Antigravity Sync"
       },
       {
         "command": "antigravity-sync.upload",
-        "title": "Antigravity Sync: Upload"
+        "title": "Upload Settings",
+        "category": "Antigravity Sync"
       },
       {
         "command": "antigravity-sync.download",
-        "title": "Antigravity Sync: Download"
+        "title": "Download Settings",
+        "category": "Antigravity Sync"
+      },
+      {
+        "command": "antigravity-sync.openSettings",
+        "title": "Open Settings",
+        "category": "Antigravity Sync"
+      },
+      {
+        "command": "antigravity-sync.toggleAutoUpload",
+        "title": "Toggle Auto Upload",
+        "category": "Antigravity Sync"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "antigravity-sync",
+          "title": "Antigravity Sync",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "antigravity-sync": [
+        {
+          "id": "antigravitySyncView",
+          "name": "Antigravity Sync"
+        }
+      ]
+    },
     "configuration": {
       "title": "Antigravity Sync",
       "properties": {
@@ -41,7 +80,8 @@
         "antigravitySync.gistId": {
           "type": "string",
           "default": "",
-          "description": "GitHub Gist ID used for sync. Leave empty to create a new Gist on first upload."
+          "description": "GitHub Gist ID used for sync.",
+          "deprecationMessage": "This setting is deprecated. Gist ID is now managed internally via the Antigravity Sync sidebar."
         }
       }
     }
@@ -54,6 +94,7 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/vscode": "^1.85.0",
+    "copy-webpack-plugin": "^12.0.0",
     "ts-loader": "^9.5.0",
     "typescript": "^5.3.0",
     "webpack": "^5.89.0",
