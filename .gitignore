@@ -3,4 +3,5 @@ package-lock.json
 .vscode-test
 .vscode
 dist
+*.vsix
 implementation_plan.md

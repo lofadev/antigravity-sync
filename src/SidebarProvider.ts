@@ -31,6 +31,7 @@ class SyncTreeItem extends vscode.TreeItem {
 export class SidebarProvider implements vscode.TreeDataProvider<SyncTreeItem> {
   private readonly _onDidChangeTreeData = new vscode.EventEmitter<SyncTreeItem | undefined>();
   readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
+  private readonly _authListener: vscode.Disposable;
 
   private _isLoggedIn = false;
   private _username = '';
@@ -39,11 +40,16 @@ export class SidebarProvider implements vscode.TreeDataProvider<SyncTreeItem> {
     private readonly context: vscode.ExtensionContext,
     private readonly authManager: AuthManager,
   ) {
-    this.authManager.onDidChangeAuth(async (state) => {
+    this._authListener = this.authManager.onDidChangeAuth(async (state) => {
       this._isLoggedIn = state.logged;
       this._username = state.username ?? '';
       this.refresh();
     });
+  }
+
+  dispose(): void {
+    this._authListener.dispose();
+    this._onDidChangeTreeData.dispose();
   }
 
   refresh(): void {

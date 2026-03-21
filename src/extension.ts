@@ -32,9 +32,9 @@ async function withSyncLock<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-export function activate(context: vscode.ExtensionContext): void {
+export async function activate(context: vscode.ExtensionContext): Promise<void> {
   // --- Gist ID migration (config -> globalState) ---
-  migrateGistId(context);
+  await migrateGistId(context);
 
   // --- Service construction ---
   const authManager = new AuthManager(context);
@@ -58,7 +58,7 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   // --- Disposables ---
-  context.subscriptions.push(webviewProvider);
+  context.subscriptions.push(sidebarProvider, webviewProvider);
 
   // --- Commands ---
   context.subscriptions.push(
@@ -120,16 +120,20 @@ export function activate(context: vscode.ExtensionContext): void {
   sidebarRefreshInterval = setInterval(() => {
     sidebarProvider.refresh();
   }, SIDEBAR_REFRESH_INTERVAL_MS);
+
+  context.subscriptions.push({
+    dispose: () => clearInterval(sidebarRefreshInterval),
+  });
 }
 
-function migrateGistId(context: vscode.ExtensionContext): void {
+async function migrateGistId(context: vscode.ExtensionContext): Promise<void> {
   const stateId = context.globalState.get<string>(STATE_KEY_GIST_ID, '');
   if (stateId) {
     return;
   }
   const configId = vscode.workspace.getConfiguration().get<string>(CONFIG_KEY_GIST_ID, '');
   if (configId) {
-    context.globalState.update(STATE_KEY_GIST_ID, configId);
+    await context.globalState.update(STATE_KEY_GIST_ID, configId);
   }
 }
 

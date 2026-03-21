@@ -5,7 +5,7 @@ import { AuthManager } from './AuthManager';
 import { GistBrowser } from './GistBrowser';
 import { GistService } from './GistService';
 import { GIST_DESCRIPTION, SYNC_METADATA_FILE, STATE_KEY_GIST_ID } from './constants';
-import { WebviewMessage, GistFiles } from './types';
+import { WebviewMessage, ExtensionMessage, GistFiles } from './types';
 
 export class WebviewProvider {
   private _panel: vscode.WebviewPanel | undefined;
@@ -62,6 +62,14 @@ export class WebviewProvider {
     this._authListener.dispose();
   }
 
+  private post(message: ExtensionMessage): void {
+    this._panel?.webview.postMessage(message);
+  }
+
+  private isValidGistId(id: string): boolean {
+    return /^[a-f0-9]{20,32}$/i.test(id);
+  }
+
   private async handleMessage(message: WebviewMessage): Promise<void> {
     switch (message.type) {
       case 'fetchGists':
@@ -86,40 +94,32 @@ export class WebviewProvider {
     try {
       const gists = await this.gistBrowser.listGists();
       const currentGistId = this.context.globalState.get<string>(STATE_KEY_GIST_ID, '');
-      this._panel?.webview.postMessage({
-        type: 'gistList',
-        gists,
-        currentGistId,
-      });
+      this.post({ type: 'gistList', gists, currentGistId });
     } catch (err) {
-      this._panel?.webview.postMessage({
-        type: 'error',
-        source: 'fetchGists',
-        message: (err as Error).message,
-      });
+      this.post({ type: 'error', source: 'fetchGists', message: (err as Error).message });
     }
   }
 
   private async handleFetchGistContent(gistId: string): Promise<void> {
+    if (!this.isValidGistId(gistId)) {
+      this.post({ type: 'error', source: 'fetchGistContent', message: 'Invalid Gist ID.' });
+      return;
+    }
     try {
       const content = await this.gistBrowser.getGistContent(gistId);
-      this._panel?.webview.postMessage({ type: 'gistContent', content });
+      this.post({ type: 'gistContent', content });
     } catch (err) {
-      this._panel?.webview.postMessage({
-        type: 'error',
-        source: 'fetchGistContent',
-        message: (err as Error).message,
-      });
+      this.post({ type: 'error', source: 'fetchGistContent', message: (err as Error).message });
     }
   }
 
   private async handleSelectGist(gistId: string): Promise<void> {
+    if (!this.isValidGistId(gistId)) {
+      this.post({ type: 'error', source: 'selectGist', message: 'Invalid Gist ID.' });
+      return;
+    }
     if (this.isSyncing()) {
-      this._panel?.webview.postMessage({
-        type: 'error',
-        source: 'selectGist',
-        message: 'Sync in progress. Please wait.',
-      });
+      this.post({ type: 'error', source: 'selectGist', message: 'Sync in progress. Please wait.' });
       return;
     }
 
@@ -137,14 +137,10 @@ export class WebviewProvider {
       };
       const gistId = await this.gistService.createGist(files, GIST_DESCRIPTION);
       await this.context.globalState.update(STATE_KEY_GIST_ID, gistId);
-      this._panel?.webview.postMessage({ type: 'gistCreated', gistId });
+      this.post({ type: 'gistCreated', gistId });
       this.onGistChanged();
     } catch (err) {
-      this._panel?.webview.postMessage({
-        type: 'error',
-        source: 'createGist',
-        message: (err as Error).message,
-      });
+      this.post({ type: 'error', source: 'createGist', message: (err as Error).message });
     }
   }
 
@@ -168,10 +164,5 @@ export class WebviewProvider {
 }
 
 function getNonce(): string {
-  let text = '';
-  const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  for (let i = 0; i < 32; i++) {
-    text += possible.charAt(Math.floor(Math.random() * possible.length));
-  }
-  return text;
+  return require('crypto').randomBytes(16).toString('hex');
 }
