@@ -1,27 +1,20 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import * as os from 'os';
 import * as vscode from 'vscode';
-import { GistService, GistFiles } from './GistService';
+import { GistService } from './GistService';
+import { GistFiles } from './types';
 import { checkConflict } from './ConflictResolver';
-import { GIST_DESCRIPTION, SYNC_METADATA_FILE, CONFIG_KEY_GIST_ID } from './constants';
-
-const STATE_KEY_GIST_ID = 'antigravitySync.gistId';
-const STATE_KEY_LAST_SYNC = 'antigravitySync.lastSyncTimestamp';
+import { GIST_DESCRIPTION, SYNC_METADATA_FILE, STATE_KEY_GIST_ID, STATE_KEY_LAST_SYNC } from './constants';
 
 interface SyncMetadata {
   lastSyncTimestamp: number;
   version: string;
 }
 
-export function getUserConfigDir(): string {
-  if (process.platform === 'win32') {
-    return path.join(process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming'), 'Antigravity', 'User');
-  }
-  if (process.platform === 'darwin') {
-    return path.join(os.homedir(), 'Library', 'Application Support', 'Antigravity', 'User');
-  }
-  return path.join(os.homedir(), '.config', 'Antigravity', 'User');
+export function getUserConfigDir(context: vscode.ExtensionContext): string {
+  // Derive from globalStorageUri (e.g. .../Antigravity/User/globalStorage/<ext-id>)
+  // Going up 2 levels gives us the editor's User directory — works for any VS Code fork.
+  return path.resolve(context.globalStorageUri.fsPath, '..', '..');
 }
 
 async function readFileSafe(filePath: string): Promise<string> {
@@ -33,19 +26,14 @@ async function readFileSafe(filePath: string): Promise<string> {
 }
 
 function getGistId(context: vscode.ExtensionContext): string {
-  // Prefer globalState (set programmatically) over user-facing config
-  const stateId = context.globalState.get<string>(STATE_KEY_GIST_ID, '');
-  if (stateId) {
-    return stateId;
-  }
-  return vscode.workspace.getConfiguration().get<string>(CONFIG_KEY_GIST_ID, '');
+  return context.globalState.get<string>(STATE_KEY_GIST_ID, '');
 }
 
 export async function backup(context: vscode.ExtensionContext, gistService: GistService): Promise<void> {
   await vscode.window.withProgress(
     { location: vscode.ProgressLocation.Notification, title: 'Antigravity Sync: Uploading…', cancellable: false },
     async (progress) => {
-      const configDir = getUserConfigDir();
+      const configDir = getUserConfigDir(context);
 
       progress.report({ message: 'Reading local settings…' });
       const [settingsContent, keybindingsContent] = await Promise.all([
@@ -119,7 +107,8 @@ export async function restore(context: vscode.ExtensionContext, gistService: Gis
       }
 
       // overwrite-local: write files and install extensions
-      const configDir = getUserConfigDir();
+      const configDir = getUserConfigDir(context);
+      await fs.mkdir(configDir, { recursive: true });
 
       progress.report({ message: 'Writing settings…' });
       const writes: Promise<void>[] = [];
