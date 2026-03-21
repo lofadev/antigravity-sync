@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none';
+      style-src {{cspSource}};
+      script-src 'nonce-{{nonce}}';
+      font-src {{cspSource}};
+      img-src 'none';">
+  <link rel="stylesheet" href="{{styleUri}}">
+  <title>Antigravity Sync Settings</title>
+</head>
+<body>
+  <div class="container">
+    <div class="gist-list-panel">
+      <h2>Your Gists</h2>
+      <div id="gist-list" class="gist-list">
+        <div class="loading">Loading gists...</div>
+      </div>
+      <button id="create-gist-btn" class="btn btn-secondary">Create New Gist</button>
+    </div>
+    <div class="preview-panel">
+      <div id="preview-placeholder" class="placeholder">
+        Select a Gist to preview its contents
+      </div>
+      <div id="preview-content" class="preview-content" style="display:none;">
+        <div class="preview-header">
+          <h2 id="preview-title"></h2>
+          <p id="preview-meta"></p>
+        </div>
+        <div id="preview-files"></div>
+        <div class="preview-actions">
+          <button id="use-gist-btn" class="btn btn-primary">Use This Gist</button>
+          <button id="cancel-btn" class="btn btn-secondary">Cancel</button>
+        </div>
+      </div>
+      <div id="preview-loading" class="loading" style="display:none;">
+        Loading gist content...
+      </div>
+    </div>
+  </div>
+  <script nonce="{{nonce}}" src="{{scriptUri}}"></script>
+</body>
+</html>
