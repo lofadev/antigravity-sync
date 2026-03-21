@@ -57,6 +57,9 @@ export function activate(context: vscode.ExtensionContext): void {
     () => sidebarProvider.refresh(),
   );
 
+  // --- Disposables ---
+  context.subscriptions.push(webviewProvider);
+
   // --- Commands ---
   context.subscriptions.push(
     vscode.commands.registerCommand('antigravity-sync.login', () => authManager.login()),

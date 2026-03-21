@@ -78,7 +78,7 @@ export async function restore(context: vscode.ExtensionContext, gistService: Gis
       const gistId = getGistId(context);
       if (!gistId) {
         vscode.window.showErrorMessage(
-          'Antigravity Sync: No Gist ID configured. Run Upload first to create a backup.',
+          'Antigravity Sync: No Gist selected. Open Settings to choose a Gist.',
         );
         return;
       }

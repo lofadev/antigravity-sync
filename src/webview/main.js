@@ -1,3 +1,4 @@
+// @ts-check
 (function () {
   // @ts-ignore
   const vscode = acquireVsCodeApi();
@@ -60,6 +61,13 @@
       var emptyP = document.createElement('p');
       emptyP.textContent = 'No Gists found';
       emptyDiv.appendChild(emptyP);
+      var createBtn = document.createElement('button');
+      createBtn.className = 'btn primary';
+      createBtn.textContent = 'Create New Gist';
+      createBtn.addEventListener('click', function () {
+        vscode.postMessage({ type: 'createGist' });
+      });
+      emptyDiv.appendChild(createBtn);
       gistListEl.appendChild(emptyDiv);
       return;
     }
@@ -185,6 +193,18 @@
       var contentP = document.createElement('p');
       contentP.textContent = 'Could not load content: ' + message.message;
       contentError.appendChild(contentP);
+      var contentRetryBtn = document.createElement('button');
+      contentRetryBtn.className = 'btn';
+      contentRetryBtn.textContent = 'Retry';
+      contentRetryBtn.addEventListener('click', function () {
+        if (selectedGistId) {
+          previewFiles.innerHTML = '';
+          previewLoading.style.display = 'block';
+          previewContent.style.display = 'none';
+          vscode.postMessage({ type: 'fetchGistContent', gistId: selectedGistId });
+        }
+      });
+      contentError.appendChild(contentRetryBtn);
       previewFiles.appendChild(contentError);
     } else if (message.source === 'createGist') {
       var createError = document.createElement('div');
@@ -192,6 +212,13 @@
       var createP = document.createElement('p');
       createP.textContent = 'Failed to create gist: ' + message.message;
       createError.appendChild(createP);
+      var createRetryBtn = document.createElement('button');
+      createRetryBtn.className = 'btn';
+      createRetryBtn.textContent = 'Retry';
+      createRetryBtn.addEventListener('click', function () {
+        vscode.postMessage({ type: 'createGist' });
+      });
+      createError.appendChild(createRetryBtn);
       gistListEl.appendChild(createError);
     } else if (message.source === 'selectGist') {
       var selectError = document.createElement('div');
